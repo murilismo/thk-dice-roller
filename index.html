@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <title>Thunder Hill King - Rolador de Dados</title>
+    </head>
+    <body>
+        <h1>Thunder Hill King</h1>
+        <p>Rolador de Dados</p>
+        <p id="resultado">Clique em rolar</p>
+        <label>
+            Atributo:
+            <input type="number" id="atributo" value="10" min="1" max="30">
+        </label>
+        <span id="modificador"></span>
+        <select id="dado">
+            <option value="4">d4</option>
+            <option value="6">d6</option>
+            <option value="8">d8</option>
+            <option value="10">d10</option>
+            <option value="12">d12</option>
+            <option value="20" selected>d20</option>
+        </select>
+        <button id="botao-rolar">Rolar</button>
+        <h2>Histórico</h2>
+        <ul id="historico"></ul>
+        <h2>Executar - Assassino nível 5</h2>
+        <label>
+            <input type="checkbox" id="critico"> Ataque crítico (19-20)
+        </label>
+        <button id="botao-executar">Rolar dano</button>
+        <p id="resultado-executar"></p>
+
+        <script>
+            const botao = document.getElementById('botao-rolar');
+            const resultado = document.getElementById('resultado');
+            const atributoInput = document.getElementById('atributo')
+            const modificadorSpan = document.getElementById('modificador')
+            const historico = document.getElementById( 'historico');
+
+            function calcularModificador(atributo) {
+                return Math.floor((atributo - 10) / 2) + 1;
+            }
+
+            function atualizarModificador() {
+                const atributo = Number(atributoInput.value);
+                const mod = calcularModificador(atributo);
+                modificadorSpan.textContent = 'Modificador: ' + (mod >= 0 ? '+' +mod : mod);
+            }
+
+            atributoInput.addEventListener('input', atualizarModificador);
+            atualizarModificador();
+
+            function rolarDado(lados) {
+                return Math.floor(Math.random() * lados) + 1;
+            }
+
+            botao.addEventListener('click', function() {
+                const lados = Number(document.getElementById('dado').value);
+                const rolagem = rolarDado(lados);
+                const atributo = Number(atributoInput.value);
+                const mod = calcularModificador(atributo);
+                const total = rolagem + mod;
+                const texto = 'd' + lados + ': ' + rolagem + ' +(' +mod + ') = ' + total;
+                resultado.textContent = texto;
+
+                const item = document.createElement('li');
+                item.textContent = texto;
+                historico.prepend(item);
+            });
+                        const botaoExecutar = document.getElementById('botao-executar');
+            const resultadoExecutar = document.getElementById('resultado-executar');
+            const criticoInput = document.getElementById('critico');
+
+            botaoExecutar.addEventListener('click', function() {
+                const quantidade = criticoInput.checked ? 4 : 3;
+                const dados = [];
+                let total = 0;
+
+                for (let i = 0; i < quantidade; i++) {
+                    const valor = rolarDado(20);
+                    dados.push(valor);
+                    total = total + valor;
+                }
+
+                const texto = dados.join(' + ') + ' = ' + total;
+                resultadoExecutar.textContent = texto;
+
+                const item = document.createElement('li');
+                item.textContent = 'Executar: ' + texto;
+                historico.prepend(item);
+            });
+        </script>
+    </body>
+    </html>
